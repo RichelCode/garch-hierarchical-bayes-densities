@@ -1,0 +1,17 @@
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & \multicolumn{5}{c}{Diebold--Mariano against the proposed model} & & \multicolumn{4}{c}{VaR backtests} \\
+\cmidrule(lr){2-6}\cmidrule(lr){8-11}
+ & Gain (nats) & Stat. & $p$ (date) & $p$ (pooled) & $p$ CRPS & MCS $p$ & 1\% hits & CC rej. & 5\% hits & CC rej. \\
+\midrule
+Historical, Gaussian & +0.2788 & 4.14 & $<$0.001 & $<$0.001 & $<$0.001 & 0.000 & 3.11 & 8/8 & 6.84 & 4/8 \\
+GARCH(1,1)-N & +0.1762 & 4.73 & $<$0.001 & $<$0.001 & $<$0.001 & 0.000 & 2.00 & 3/8 & 4.79 & 2/8 \\
+EWMA, Gaussian & +0.1488 & 5.82 & $<$0.001 & $<$0.001 & $<$0.001 & 0.000 & 1.76 & 3/8 & 4.14 & 0/8 \\
+GARCH(1,1)-$t$ & +0.0183 & 4.70 & $<$0.001 & $<$0.001 & $<$0.001 & 0.030 & 1.18 & 1/8 & 5.51 & 2/8 \\
+GARCH(1,1)-$t$, calibrated & +0.0166 & 3.17 & 0.002 & $<$0.001 & $<$0.001 & 0.030 & 0.75 & 0/8 & 3.50 & 4/8 \\
+EGARCH(1,1)-$t$, re-estimated & +0.0035 & 1.21 & 0.226 & 0.193 & 0.141 & 0.497 & 0.95 & 0/8 & 4.83 & 1/8 \\
+EGARCH(1,1)-$t$, re-estimated, calibrated & +0.0080 & 1.65 & 0.100 & 0.055 & 0.038 & 0.152 & 0.65 & 0/8 & 3.16 & 6/8 \\
+HB, EGARCH-$t$ scale, calibrated & +0.0050 & 1.29 & 0.197 & 0.135 & 0.053 & 0.497 & 0.65 & 0/8 & 3.73 & 1/8 \\
+\textbf{HB, EGARCH-$t$ scale (proposed)} & -- & -- & -- & -- & -- & 1.000 & 1.00 & 0/8 & 5.58 & 2/8 \\
+\bottomrule
+\end{tabular}

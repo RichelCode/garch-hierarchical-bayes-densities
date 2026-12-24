@@ -1,0 +1,7 @@
+model,features,mean_r2_pct,min_r2_pct
+"Ridge, pooled",v1 (levels included),-0.7330365121326454,-1.135626494278208
+"Ridge, pooled",v2 (declared stationary set),0.014247987609673773,-0.3912829423006192
+"Random forest, pooled",v1 (levels included),-0.974724096305829,-1.423019773444234
+"Random forest, pooled",v2 (declared stationary set),0.06174878803301975,-0.21253902116631362
+Hierarchical Bayes,v1 (levels included),0.07823256511163973,-0.206304396630963
+Hierarchical Bayes,v2 (declared stationary set),0.11671413208428072,-0.1404704520395761

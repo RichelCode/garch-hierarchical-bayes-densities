@@ -1,0 +1,11 @@
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Model & AAPL & AMZN & GOOGL & META & MSFT & NVDA & ORCL & TSLA & Mean & DM $p$ \\
+\midrule
+Zero & -0.38 & -0.45 & -0.47 & -0.46 & -0.42 & -1.00 & -0.12 & -0.15 & -0.43 & 0.030 \\
+AR(1), per ticker & 0.24 & -0.00 & 0.01 & 0.08 & -1.56 & 0.37 & 0.01 & 0.02 & -0.10 & 0.746 \\
+Ridge, pooled & -0.00 & -0.02 & 0.19 & 0.20 & 0.03 & -0.39 & 0.09 & 0.02 & 0.01 & 0.566 \\
+Random forest, pooled & -0.10 & 0.21 & 0.08 & 0.33 & 0.17 & -0.21 & 0.02 & -0.00 & 0.06 & 0.825 \\
+Hierarchical Bayes & -0.14 & 0.08 & 0.10 & 0.21 & -0.05 & 0.57 & -0.02 & 0.18 & 0.12 & 0.350 \\
+\bottomrule
+\end{tabular}

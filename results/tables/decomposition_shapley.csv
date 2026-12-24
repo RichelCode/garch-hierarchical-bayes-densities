@@ -1,0 +1,5 @@
+ingredient,shapley_gain,shapley_share
+"Conditional variance (EGARCH-t, re-estimated)",0.08447818920531687,0.3045813160867525
+Student-t shape,0.16334717343267272,0.5889389620113111
+Validation scale calibration,0.025949579733778243,0.0935597367978959
+Conditional mean (HB posterior),0.0035834665112489303,0.012919985104040426

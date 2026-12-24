@@ -1,0 +1,71 @@
+\section{Methodology}\label{sec:method}
+
+The model is built in three layers: a conditional-variance model, a scaling layer that turns its forecast into the scale of a Student-$t$ predictive density, and a hierarchical Bayesian layer for the conditional mean. Each layer is introduced in turn, followed by estimation, the predictive distribution, the competing models and the evaluation.
+
+\subsection{Layer 1: the conditional variance}\label{sec:garch}
+Let $r_{i,t}$ be the daily log return of stock $i$ on day $t$, in percent. The starting point is the GARCH(1,1) model with Student-$t$ innovations \citep{bollerslev1986generalized,bollerslev1987conditionally},
+\begin{equation}
+r_{i,t} = \sigma_{i,t}\,\varepsilon_{i,t}, \qquad
+\sigma^2_{i,t} = \omega_i + \alpha_i r^2_{i,t-1} + \beta_i \sigma^2_{i,t-1}, \qquad
+\varepsilon_{i,t} \sim t_{\nu_i}\ \text{(unit variance)},
+\label{eq:garch}
+\end{equation}
+with $\omega_i>0$, $\alpha_i,\beta_i\ge 0$ and $\alpha_i+\beta_i<1$. The conditional mean is set to zero, since daily mean returns are an order of magnitude smaller than their standard deviation. Before fitting, we test for the effects the model is meant to capture: the Ljung--Box test on returns and on squared returns, and Engle's ARCH-LM test with five lags \citep{engle1982autoregressive}. We then let the data choose among GARCH$(p,q)$ for $p,q\in\{1,2\}$ with Student-$t$ innovations, GARCH(1,1) with Gaussian and skewed-$t$ innovations, and two asymmetric models, GJR-GARCH(1,1) \citep{glosten1993relation} and EGARCH(1,1) \citep{nelson1991conditional},
+\begin{equation}
+\log\sigma^2_{i,t} = \omega_i + \alpha_i\big(|e_{i,t-1}| - \sqrt{2/\pi}\big) + \gamma_i e_{i,t-1} + \beta_i \log\sigma^2_{i,t-1}, \qquad e_{i,t}=r_{i,t}/\sigma_{i,t},
+\label{eq:egarch}
+\end{equation}
+where $\gamma_i<0$ means that negative returns raise volatility more than positive ones. All models are estimated by maximum likelihood on the training block and compared by AIC and BIC. In-sample fit does not guarantee forecast accuracy, so the variance model used by the rest of the paper is chosen out of sample, by mean QLIKE on the validation block \citep{patton2011volatility},
+\begin{equation}
+\text{QLIKE}_{i,t} = \log \hat\sigma^2_{i,t+1|t} + y^2_{i,t}/\hat\sigma^2_{i,t+1|t},
+\end{equation}
+among the three GARCH(1,1)-type models in two versions: parameters frozen at the end of the training block, and parameters re-estimated at the start of every month on all returns before that month. In both versions the value stored at day $t$, $\hat\sigma_{i,t+1|t}$, uses returns only through $t$ and forecasts the standard deviation of the target in \eqref{eq:target}.
+
+\subsection{Layer 2: scaling}
+The selected forecast $\hat\sigma_{i,t+1|t}$ enters the return model as a known, observation-level scale:
+\begin{equation}
+y_{i,t} = \mu_{i,t} + s\,\hat\sigma_{i,t+1|t}\, u_{i,t}, \qquad u_{i,t} \sim t_\nu(0,1),
+\label{eq:scale}
+\end{equation}
+where $t_\nu(0,1)$ is the standard Student-$t$ with $\nu$ degrees of freedom and $s>0$ is a single scale parameter shared by all stocks. Treating the volatility forecast as known means the regression does not have to relearn volatility clustering; $s$ measures whether that forecast is sized correctly for a Student-$t$ density with $\nu$ degrees of freedom, and $\nu$ governs the tails separately from the scale.
+
+\subsection{Layer 3: the hierarchical Bayesian mean}
+The conditional mean is a regression on the fourteen standardised predictors $\bm x_{i,t}$ of Table~\ref{tab:features}, with a stock-specific intercept:
+\begin{align}
+\mu_{i,t} &= \alpha_i + \bm x_{i,t}^\top \bm\beta, \label{eq:mean}\\
+\alpha_i \mid \mu_\alpha,\tau_\alpha &\sim N(\mu_\alpha,\tau_\alpha^2), \qquad i=1,\dots,8, \label{eq:pool}\\
+\beta_j \mid \lambda_j,\tau_\beta &\sim N(0,\lambda_j^2\tau_\beta^2), \qquad \lambda_j \sim C^+(0,1), \qquad \tau_\beta \sim C^+(0,1). \label{eq:hs}
+\end{align}
+Equation~\eqref{eq:pool} pools the intercepts: each stock's intercept is drawn from a population distribution, so a stock with little data is pulled toward the group, and a stock absent from estimation can still be forecast by integrating its intercept over that distribution. Equation~\eqref{eq:hs} is the horseshoe prior \citep{carvalho2010horseshoe}. It keeps every predictor in the model, shrinks weak coefficients strongly toward zero and leaves strong ones almost unshrunk, so predictor selection happens inside the posterior and carries uncertainty. This matters here because screening predictors by their sample correlation with returns tends to select trending series, which are exactly the non-stationary levels excluded in Section~\ref{sec:stationarity}. The remaining priors are
+\begin{equation}
+\mu_\alpha \sim N(0,10^4), \quad \tau_\alpha \sim C^+(0,0.01), \quad s^2 \sim \text{Inv-Gamma}(2,10^{-4}), \quad \nu \sim \text{Uniform}\{2.2, 2.3, \dots, 30, 35, 40, 50, 75, 100\}.
+\end{equation}
+The half-Cauchy prior on $\tau_\alpha$ follows \citet{gelman2006prior}: with only eight groups the between-stock standard deviation is weakly identified, and an inverse-gamma$(\epsilon,\epsilon)$ prior is not uninformative when the group-level variance is near zero. The scale of 0.01 is about half the daily return standard deviation, so it allows intercepts to differ by far more than the data suggest.
+
+\subsection{Estimation by Gibbs sampling}
+The likelihood \eqref{eq:scale} is written as a scale mixture of normals, $y_{i,t}\mid\omega_{i,t} \sim N\big(\mu_{i,t}, s^2\hat\sigma^2_{i,t+1|t}/\omega_{i,t}\big)$ with $\omega_{i,t}\sim\text{Gamma}(\nu/2,\nu/2)$, which recovers the Student-$t$ marginally. Each half-Cauchy prior is written as a mixture of inverse-gamma distributions \citep{makalic2016simple}. With these augmentations every full conditional is a standard distribution, and a blocked Gibbs sampler cycles through:
+\begin{enumerate}\itemsep0pt
+\item $\bm\beta \mid \cdot \sim N\big(\bm A^{-1}\bm X^\top \bm W(\bm y-\bm\alpha_g)/s^2,\ \bm A^{-1}\big)$, with $\bm A = \bm X^\top\bm W\bm X/s^2 + \text{diag}(\lambda_j^{-2}\tau_\beta^{-2})$ and $\bm W=\text{diag}(\omega_{i,t}/\hat\sigma^2_{i,t+1|t})$;
+\item $\alpha_i \mid \cdot$, normal, combining stock $i$'s weighted residuals with the population prior;
+\item $\mu_\alpha \mid \cdot$, normal; $\tau^2_\alpha \mid \cdot$ and its auxiliary variable, inverse-gamma;
+\item $s^2 \mid \cdot \sim \text{Inv-Gamma}\big(2+n/2,\ 10^{-4}+\tfrac12\sum w_{i,t}(y_{i,t}-\mu_{i,t})^2\big)$;
+\item $\omega_{i,t}\mid\cdot \sim \text{Gamma}\big((\nu+1)/2,\ (\nu+z^2_{i,t})/2\big)$, with $z_{i,t}=(y_{i,t}-\mu_{i,t})/(s\hat\sigma_{i,t+1|t})$;
+\item $\nu \mid \bm\omega$, drawn exactly from its discrete posterior on the grid;
+\item $\lambda^2_j$, $\tau^2_\beta$ and their auxiliary variables, inverse-gamma.
+\end{enumerate}
+Monte Carlo methods are needed because the joint posterior has no closed form, but no Metropolis step is needed because every conditional does. We run four chains from dispersed starting values for 40\,000 iterations each, discard the first 20\,000 and keep every fourth draw, giving 20\,000 draws. Convergence is checked with the rank-normalised $\hat R$ and bulk and tail effective sample sizes of \citet{vehtari2021rank} for all 27 monitored quantities (14 coefficients, 8 intercepts, $\mu_\alpha$, $\tau_\alpha$, $\tau_\beta$, $s$ and $\nu$), and with trace plots.
+
+\subsection{Predictive distribution and scale calibration}
+For a stock in the estimation sample, the one-day-ahead predictive density is approximated by a Student-$t$ with location $\bar\mu_{i,t} = \mathbb E[\alpha_i + \bm x^\top_{i,t}\bm\beta \mid \text{data}]$, degrees of freedom $\bar\nu$ equal to the posterior mean of $\nu$, and squared scale $\bar s^2\hat\sigma^2_{i,t+1|t} + \text{Var}[\mu_{i,t}\mid\text{data}](\bar\nu-2)/\bar\nu$, so that parameter uncertainty in the mean is carried into the interval through the law of total variance. For a stock absent from estimation, $\alpha_i$ is replaced by $\mu_\alpha$ and $\tau_\alpha^2$ is added to the variance.
+
+When the volatility parameters are frozen, the forecast scale can drift as the market changes. As an optional step, we estimate one multiplicative factor on the validation block by matching the interquartile range of the standardised residuals to that of the model's own Student-$t$. We report every density model with and without this factor, so its effect is visible rather than assumed.
+
+\subsection{Competing models}
+All competitors use the same information set and the same blocks. The density benchmarks are: a historical Gaussian density with each stock's training-block mean and standard deviation; Gaussian densities with GARCH(1,1)-$N$ and RiskMetrics EWMA ($\lambda=0.94$) variances; and the GARCH(1,1)-$t$ and re-estimated EGARCH(1,1)-$t$ models' own Student-$t$ predictive densities, each with its own estimated degrees of freedom. The last two are the natural benchmarks for our model, because they share its scale and its tail shape but have no hierarchical mean. We also refit our model with the frozen GARCH(1,1)-$t$ scale used in an earlier version of this work. For the conditional mean, we compare the per-stock training mean (the reference), a zero forecast, a per-stock AR(1), pooled ridge regression and a pooled random forest, with the ridge penalty and the forest's depth and leaf size chosen on the validation block. All models are estimated once on the training block and scored once on the test block.
+
+\subsection{Evaluation}
+Densities are scored by the mean logarithmic score, $\log f_{i,t}(y_{i,t})$, and the continuous ranked probability score, $\text{CRPS}(F,y)=\int (F(z)-\mathbf 1\{y\le z\})^2\,dz$, both strictly proper \citep{gneiting2007strictly}; the CRPS of a location--scale Student-$t$ is computed in closed form. Calibration is assessed by the empirical coverage of central intervals at 50, 80, 90 and 95\%, and by the probability integral transform $u_{i,t}=F_{i,t}(y_{i,t})$, which is uniform under a correctly specified density \citep{diebold1998evaluating}. We test uniformity with the Kolmogorov--Smirnov test separately for each stock, since each stock's PIT is a single time series. For risk use we backtest the 1\% and 5\% Value-at-Risk implied by each density with the unconditional coverage test of \citet{kupiec1995techniques} and the conditional coverage test of \citet{christoffersen1998evaluating}, stock by stock.
+
+Differences in accuracy are tested with the \citet{diebold1995comparing} test, using a Newey--West variance \citep{newey1987simple} and the small-sample correction of \citet{harvey1997testing}. Because the eight stocks move together on any given day, we first average each loss differential across stocks within a date and run the test on the resulting 751 daily observations; the pooled test that treats all 6\,008 rows as separate observations is reported alongside for comparison. We also construct the 90\% model confidence set \citep{hansen2011model} on date-averaged log-score losses, with the $T_{\max}$ statistic and a stationary bootstrap \citep{politis1994stationary} with 1\,000 replications and mean block length 10. Where a family of per-stock tests is reported, we correct for multiplicity with the Benjamini--Hochberg and Bonferroni procedures \citep{benjamini1995controlling}.
+
+To attribute the gain in log score, we define four ingredients: the conditional variance (the selected GARCH-family scale instead of each stock's constant training standard deviation), the Student-$t$ shape (instead of Gaussian), the validation scale calibration, and the hierarchical posterior mean (instead of zero). Scoring all $2^4=16$ combinations on the test block gives both a sequential build-up in the order variance, shape, calibration, mean, and Shapley values, which average each ingredient's marginal contribution over all 24 orders and so do not depend on the order chosen.

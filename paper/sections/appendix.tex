@@ -1,0 +1,26 @@
+\section{Reproducing the results}\label{app:repro}
+Every number, table and figure is produced by the scripts below, run in order by \texttt{run\_all.sh} from the raw price and macro files.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{ll}
+\toprule
+Script & Output \\
+\midrule
+\texttt{01\_build\_panel.py} & cleaned panel, splits (Section~\ref{sec:data}) \\
+\texttt{02\_descriptives\_stationarity.py} & Tables~\ref{tab:desc} and \ref{tab:unitroot} \\
+\texttt{03\_garch.py} & ARCH tests, specification search, volatility forecasts (Tables~\ref{tab:garchsel}--\ref{tab:vol}) \\
+\texttt{04\_hierarchical\_bayes.py} & Gibbs sampler, convergence, predictive densities (Table~\ref{tab:post}) \\
+\texttt{05\_density\_evaluation.py} & density scores, DM tests, MCS, VaR, decomposition (Tables~\ref{tab:density}--\ref{tab:decomp}) \\
+\texttt{06\_transfer.py} & leave-one-stock-out transfer (Table~\ref{tab:transfer}) \\
+\texttt{07\_point\_and\_drift.py} & point forecasts and drift audit (Tables~\ref{tab:point}, \ref{tab:drift}) \\
+\texttt{08\_figures.py}, \texttt{09\_tables.py} & all figures and \LaTeX{} tables \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Full unit-root results}
+\begin{table}[H]
+\centering\small
+\input{tables/tab_unitroot_full}
+\end{table}

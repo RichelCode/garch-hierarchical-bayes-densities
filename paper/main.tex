@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,graphicx,caption,subcaption,float}
+\usepackage[round,authoryear]{natbib}
+\usepackage[colorlinks=true,citecolor=blue!60!black,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{setspace}
+\usepackage{xcolor}
+\onehalfspacing
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\wide}[1]{\resizebox{\textwidth}{!}{#1}}
+
+\title{A GARCH-Scaled Hierarchical Bayesian Model for Daily Return Densities:\\
+Evidence from Large-Cap Technology Stocks, 2016--2025}
+\author{R. O. Attafuah\thanks{Miami University.} \and B. A. Adjei\thanks{Texas State University.} \and K. Incoom-Koomson\thanks{Georgia State University.}}
+\date{Working draft, \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\noindent\textbf{Keywords:} density forecasting; GARCH; hierarchical Bayesian model; horseshoe prior; Student-$t$; model confidence set; value-at-risk.
+
+\input{sections/introduction}
+\input{sections/literature}
+\input{sections/data}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\section*{Data and Code Availability}
+Prices are adjusted closing prices from Yahoo Finance; the effective federal funds rate, the ten-year Treasury yield and the S\&P~500 index are from the Federal Reserve Economic Data service. The code that rebuilds every number, table and figure in this paper from the raw files, with pinned dependencies and a single entry point (\texttt{run\_all.sh}), is in the authors' repository.
+
+\section*{Funding}
+To be completed by the authors.
+
+\section*{Conflict of Interest}
+The authors declare no conflict of interest.
+
+\section*{Author Contributions}
+R.O.A.: conceptualization, data curation, methodology, software, formal analysis, writing (original draft). B.A.A.: data curation, methodology, investigation, writing (original draft). K.I.-K.: supervision, project administration, validation, writing (review and editing).
+
+\bibliographystyle{apalike}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix}
+\end{document}

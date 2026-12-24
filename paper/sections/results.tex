@@ -1,0 +1,155 @@
+\section{Results}\label{sec:results}
+
+\subsection{ARCH effects and the choice of variance model}
+Table~\ref{tab:garchsel} reports the tests for ARCH effects on the training block and the BIC of each candidate specification. Squared returns are strongly autocorrelated and the ARCH-LM test rejects at 5\% for six of the eight stocks (Figure~\ref{fig:acf}); META and ORCL show no detectable ARCH effects in the calm 2016--2019 window, although both become strongly heteroskedastic later (Figure~\ref{fig:returns}). Three results justify the model's variance layer from the data rather than by assumption. First, the $(1,1)$ order is enough: for every stock, adding a second ARCH or GARCH term raises the BIC. Second, the Gaussian innovation is decisively rejected; the Student-$t$ lowers the BIC by between 119 and 349 points against GARCH(1,1)-$N$. Third, asymmetry helps in sample: EGARCH(1,1)-$t$ has the lowest BIC for six stocks, GJR-GARCH for AMZN, the skewed-$t$ GARCH for ORCL and the symmetric GARCH(1,1)-$t$ for TSLA.
+
+\begin{table}[t]
+\centering\small
+\caption{ARCH-effect tests on the training block ($p$-values) and BIC of each variance specification relative to the best one for that stock (0 = best).}
+\label{tab:garchsel}
+\wide{\input{tables/tab_garch_selection}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_acf.pdf}
+\caption{Sample autocorrelations of daily returns and squared returns, training block. The grey band is $\pm 1.96/\sqrt{T}$.}
+\label{fig:acf}
+\end{figure}
+
+Table~\ref{tab:garchpar} gives the maximum-likelihood estimates of the GARCH(1,1)-$t$ model, the baseline of the variance layer. Persistence $\alpha+\beta$ ranges from 0.88 (NVDA) to 0.99 (GOOGL, META, TSLA), so a volatility shock has a half-life of between 5 and 112 trading days. The estimated degrees of freedom lie between 2.9 and 4.7, confirming fat tails even after volatility is modelled. Standardised residuals show no remaining ARCH effects: the Ljung--Box test on squared standardised residuals does not reject for any stock.
+
+\begin{table}[t]
+\centering\small
+\caption{GARCH(1,1)-$t$ estimates on the training block (returns in percent; standard errors in parentheses), persistence, half-life of a volatility shock and Ljung--Box test on squared standardised residuals.}
+\label{tab:garchpar}
+\wide{\input{tables/tab_garch_params}}
+\end{table}
+
+Table~\ref{tab:vol} compares the variance models out of sample. On the validation block, which is the selection criterion, the EGARCH(1,1)-$t$ model re-estimated each month has the lowest QLIKE, and it also has the lowest QLIKE on the test block. Re-estimation matters more than asymmetry: against the frozen GARCH(1,1)-$t$ the selected model's advantage is significant ($p=0.015$), but against the re-estimated GARCH(1,1)-$t$ it is not ($p=0.11$). The selected model is used as $\hat\sigma_{i,t+1|t}$ in everything that follows.
+
+\begin{table}[t]
+\centering\small
+\caption{Volatility forecasts compared by QLIKE against the squared return. Diebold--Mariano tests on date-averaged differences against the selected model (EGARCH(1,1)-$t$, re-estimated monthly); a positive statistic favours the selected model.}
+\label{tab:vol}
+\input{tables/tab_volatility}
+\end{table}
+
+\subsection{Posterior estimates and convergence}
+Table~\ref{tab:post} summarises the posterior. All 27 monitored quantities have $\hat R \le 1.003$ and bulk effective sample sizes above 1\,600, and the trace plots in Figure~\ref{fig:traces} show four chains mixing over the same region. The scale parameter is $s=0.678$ with 95\% interval $[0.659, 0.698]$ and the degrees of freedom $\nu=3.70$ $[3.4, 4.0]$. Together they imply a predictive standard deviation of $s\sqrt{\nu/(\nu-2)}\,\hat\sigma = 1.00\,\hat\sigma$: on the training block the EGARCH-$t$ forecast is sized correctly, and the model's job is to supply the tail shape. The between-stock standard deviation of the intercepts, $\tau_\alpha$, is about $2\times10^{-4}$, no larger than the posterior uncertainty of each intercept, and the posterior means of the eight intercepts lie within 1.4 basis points of each other, so the eight stocks are close to exchangeable in their mean.
+
+\begin{table}[t]
+\centering\small
+\caption{Posterior summary of the hierarchical model with the selected scale (20\,000 draws from four chains). $1-\bar\kappa$ is the horseshoe weight: near one, the data override the prior.}
+\label{tab:post}
+\wide{\input{tables/tab_posterior}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_traces.pdf}
+\caption{Trace plots of the retained draws for selected parameters, one colour per chain.}
+\label{fig:traces}
+\end{figure}
+
+The horseshoe shrinks most coefficients heavily (Figure~\ref{fig:shrink}). Only the lagged daily change in the effective federal funds rate has a 95\% credible interval that excludes zero, with a coefficient of about 4 basis points of next-day return per standard deviation, against a daily return standard deviation of about 200 basis points. The sign is positive, which is not the negative same-day response to policy surprises documented by \citet{bernanke2005explains}, and day-to-day changes in the effective rate mostly reflect month-end and other technical movements rather than policy news. We therefore read it as a weak statistical regularity, not as a channel of monetary transmission. The ten-day realised volatility has the second-largest weight but an interval that just includes zero.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_shrinkage.pdf}
+\caption{Horseshoe weight $1-\bar\kappa_j$ by predictor. The highlighted predictor has a 95\% credible interval that excludes zero.}
+\label{fig:shrink}
+\end{figure}
+
+\subsection{Density forecasts, stage by stage}
+Table~\ref{tab:density} scores fourteen predictive densities on the 6\,008 test observations, and Table~\ref{tab:tests} tests every model against the proposed one. Moving down the table follows the build-up of the model.
+
+\begin{table}[t]
+\centering\small
+\caption{Density forecasts on the test block (30 Dec 2022 -- 29 Dec 2025, 6\,008 observations). Higher log score and lower CRPS are better. Coverage is the share of returns inside the central interval. ``KS rej.'' is the number of stocks for which the Kolmogorov--Smirnov test rejects PIT uniformity at 5\%. ``Calibrated'' rescales the density by a factor estimated on the validation block.}
+\label{tab:density}
+\wide{\input{tables/tab_density}}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Tests against the proposed model. ``Gain'' is the proposed model's log-score advantage in nats. Diebold--Mariano $p$-values use date-averaged differentials (751 days) unless marked pooled. MCS $p$ is the model confidence set $p$-value; models with MCS $p\ge 0.10$ are in the 90\% set. VaR columns give the hit rate (\%) and the number of stocks for which Christoffersen's conditional coverage test rejects at 5\%.}
+\label{tab:tests}
+\wide{\input{tables/tab_tests}}
+\end{table}
+
+\paragraph{The variance.} Replacing the historical Gaussian density with a GARCH or EWMA variance raises the log score by 0.10 to 0.13 nats, a highly significant gain, and cuts the 1\% VaR hit rate from 3.1\% toward its nominal level.
+
+\paragraph{The shape.} Replacing the Gaussian innovation with a Student-$t$ is the single largest step: the GARCH(1,1)-$t$ density gains a further 0.16 nats over GARCH(1,1)-$N$. Gaussian densities over-cover the centre of the distribution (EWMA puts 57.7\% of returns in its 50\% interval) because a thin-tailed density must widen everywhere to accommodate large moves; the Student-$t$ densities do not.
+
+\paragraph{The re-estimated asymmetric scale.} Using the selected EGARCH(1,1)-$t$ scale adds another 0.015 nats over the frozen GARCH(1,1)-$t$ density, and the EGARCH-$t$ density is the best of the single-stock models.
+
+\paragraph{The hierarchical layer.} The proposed model has the highest log score (2.4893) and the lowest CRPS of all fourteen densities, and its coverage is within 0.4 percentage points of nominal at 90 and 95\%, though slightly narrow in the centre (46.6\% at 50\% and 78.0\% at 80\%). Its gain over every Gaussian model and over the frozen GARCH(1,1)-$t$ density is significant, whether the test uses dates or pooled rows. Its gain over the EGARCH-$t$ density that shares its scale, 0.0035 nats, is not ($p=0.23$), and both belong to the 90\% model confidence set together with the calibrated versions of themselves and the earlier frozen-scale variant. Where the hierarchical layer does stand out is calibration across stocks: its PIT passes the uniformity test for seven of the eight stocks, against at most one of eight for every single-stock GARCH-family density (Figure~\ref{fig:pit}). The single-stock models estimate a separate $\nu$ for each stock from 965 training days; the hierarchical model estimates one $\nu$ from all 7\,720 and fits its scale jointly, and the pooled estimate generalises better.
+
+\paragraph{Calibration.} The validation-block scale factor helps models whose scale is too small, such as the frozen GARCH(1,1)-$t$ and the historical Gaussian, but it hurts the models built on the re-estimated EGARCH-$t$ scale. The factor is estimated on 2020--2022, a block dominated by the COVID-19 crash and the rate shock, and the test block is calmer: the calibrated proposed model covers 93.2\% of returns with its 90\% interval and its log score falls by 0.005 nats. Once volatility parameters are re-estimated, this ad hoc step is unnecessary, and we do not use it in the proposed model. We note that the choice between the calibrated and uncalibrated versions does not change any conclusion: both are in the model confidence set and their difference is not significant ($p=0.20$).
+
+\paragraph{Risk use.} The proposed model's 1\% VaR is hit on 1.00\% of days and its 5\% VaR on 5.58\%; Christoffersen's test rejects at 1\% for none of the stocks and at 5\% for two. The calibrated Student-$t$ densities are conservative at both levels.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.43\textwidth}\includegraphics[width=\textwidth]{figures/fig_coverage.pdf}\caption{Interval coverage}\end{subfigure}\hfill
+\begin{subfigure}{0.55\textwidth}\includegraphics[width=\textwidth]{figures/fig_pit.pdf}\caption{PIT histograms (dashed: uniform)}\end{subfigure}
+\caption{Calibration on the test block.}
+\label{fig:pit}
+\end{figure}
+
+\subsection{Where the gain comes from}
+Table~\ref{tab:decomp} and Figure~\ref{fig:decomp} decompose the 0.277-nat gain of the full model over a zero-mean, constant-variance Gaussian density. Averaged over all orders, the Student-$t$ shape contributes 59\%, the conditional variance 30\%, the scale calibration 9\% and the conditional mean 1\%. The sequential build-up shows the same picture from a different angle: once variance and shape are in place, calibration subtracts 0.005 nats and the hierarchical mean adds 0.003 nats, neither of which is significant. The calibration step earns its positive Shapley value only in orders where it is applied to a Gaussian or constant-variance density, which is consistent with the previous subsection. Nearly all the value in a daily return density therefore comes from its second moment and its tails, and almost none from its first moment.
+
+\begin{table}[t]
+\centering\small
+\caption{Decomposition of the log-score gain over a zero-mean, constant-variance Gaussian density, test block.}
+\label{tab:decomp}
+\input{tables/tab_decomposition}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_decomposition.pdf}
+\caption{Left: mean log score as each ingredient is added in turn. Right: Shapley attribution over all 24 orders.}
+\label{fig:decomp}
+\end{figure}
+
+\subsection{Forecasting a stock left out of estimation}
+To test the hierarchical layer directly, we re-estimate the model eight times, each time leaving one stock out of the training data, and forecast that stock on the test block with its intercept integrated over the population distribution (Table~\ref{tab:transfer}). With the stock's own EGARCH-$t$ volatility forecast, the left-out stock is forecast almost exactly as well as when it is included: the mean log score is 2.4890 against 2.4893, coverage of the 90\% interval is 89.5\%, and the PIT is rejected for one stock out of eight. The intercept and the tail parameter therefore transfer completely between these stocks.
+
+The volatility forecast does not transfer in the same way. If the left-out stock's EGARCH parameters are replaced by the median of the other seven stocks' training estimates, so that nothing at all is estimated on the left-out stock, the log score falls to 2.4406 and coverage to 83.8\%, with the largest losses for NVDA and TSLA, whose volatility levels differ most from the group's. A new or thinly traded technology stock can therefore borrow the mean and tail structure from its peers, but it still needs its own volatility history.
+
+\begin{table}[t]
+\centering\small
+\caption{Leave-one-stock-out transfer on the test block. ``In sample'': the model estimated on all eight stocks. ``Own scale'': the left-out stock's own re-estimated EGARCH-$t$ forecast. ``Borrowed scale'': EGARCH-$t$ parameters equal to the median of the other seven stocks' estimates.}
+\label{tab:transfer}
+\wide{\input{tables/tab_transfer}}
+\end{table}
+
+\subsection{Point forecasts of the conditional mean}
+Table~\ref{tab:point} reports out-of-sample $R^2$ against each stock's training-block mean. No model forecasts the mean significantly better than this reference. The hierarchical posterior mean has the highest average $R^2$ (0.12\%) and the random forest and ridge regression are close to zero; Diebold--Mariano tests on date-averaged squared errors give $p$-values between 0.35 and 0.83. Of 32 stock-level tests, one rejects at the uncorrected 5\% level (the hierarchical model for NVDA, in its favour), fewer than the 1.6 that chance alone would produce, and none survives the Benjamini--Hochberg or Bonferroni correction. Given free choice on the validation block, ridge regression selects the largest penalty on its grid and its forecasts barely move. Only the zero forecast is significantly worse than the reference.
+
+\begin{table}[t]
+\centering\small
+\caption{Out-of-sample $R^2$ (\%) of point forecasts against each stock's training-block mean, test block. ``DM $p$'': Diebold--Mariano test on date-averaged squared-error differences.}
+\label{tab:point}
+\wide{\input{tables/tab_point}}
+\end{table}
+
+\subsection{Robustness: non-stationary predictors}\label{sec:drift}
+If the three non-stationary levels excluded in Section~\ref{sec:stationarity} are added to the predictors and standardised with training moments, their test-block means arrive at 8.7 (S\&P~500 level), 4.7 (federal funds rate) and 3.9 (ten-year yield) training standard deviations, with all or nearly all test observations beyond three (Figure~\ref{fig:drift}). Models with an unbounded output extrapolate along these axes. Table~\ref{tab:drift} shows that the levels turn ridge regression and the random forest from roughly zero to clearly negative out-of-sample $R^2$, even with tuning on the validation block; the horseshoe shrinks the levels and the hierarchical model is barely affected. The failure raises no error and leaves training fit unchanged, which is why feature sets should be declared and audited across blocks rather than inferred from the data type.
+
+\begin{table}[H]
+\centering\small
+\caption{Out-of-sample $R^2$ with and without the three non-stationary level predictors, test block.}
+\label{tab:drift}
+\input{tables/tab_drift}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_drift.pdf}
+\caption{Test-block mean of each candidate predictor, in training standard deviations. Red: non-stationary levels.}
+\label{fig:drift}
+\end{figure}

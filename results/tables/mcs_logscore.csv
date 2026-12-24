@@ -1,0 +1,15 @@
+,mcs_p,in_mcs_90
+"Historical, Gaussian",0.0,False
+"Historical, Gaussian, calibrated",0.0,False
+"GARCH(1,1)-N",0.0,False
+"GARCH(1,1)-N, calibrated",0.0,False
+"EWMA, Gaussian",0.0,False
+"EWMA, Gaussian, calibrated",0.0,False
+"GARCH(1,1)-t",0.03,False
+"GARCH(1,1)-t, calibrated",0.03,False
+"EGARCH(1,1)-t, re-estimated",0.497,True
+"EGARCH(1,1)-t, re-estimated, calibrated",0.152,True
+"HB, GARCH(1,1)-t scale (draft)",0.143,True
+"HB, GARCH(1,1)-t scale (draft), calibrated",0.124,True
+"HB, EGARCH-t scale",1.0,True
+"HB, EGARCH-t scale, calibrated",0.497,True

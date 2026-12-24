@@ -1,0 +1,77 @@
+\section{Data}\label{sec:data}
+
+\subsection{Sources and panel structure}
+The sample consists of eight large-capitalisation United States technology stocks: Apple (AAPL), Amazon (AMZN), Alphabet (GOOGL), Meta Platforms (META), Microsoft (MSFT), NVIDIA (NVDA), Oracle (ORCL) and Tesla (TSLA). Daily adjusted closing prices for these stocks, for the SPY exchange-traded fund (our market proxy) and for the CBOE Volatility Index (VIX) are taken from Yahoo Finance. The effective federal funds rate (DFF), the ten-year Treasury constant-maturity yield (DGS10) and the S\&P~500 index level (SP500) are taken from the Federal Reserve Economic Data service.
+
+The modelling panel is balanced. A row is indexed by a stock $i$ and a trading day $t$, and its target is the next-day log return
+\begin{equation}
+y_{i,t} = \log P_{i,t+1} - \log P_{i,t}, \label{eq:target}
+\end{equation}
+realised at the close of $t+1$. Panel rows run from 2~March 2016, the first day on which every feature has a full 20-day history, to 29~December 2025, whose target uses the 30~December 2025 close. The panel is split chronologically, with no shuffling:
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lllrr}
+\toprule
+Block & Dates (row date $t$) & Role & Trading days & Rows \\
+\midrule
+Training & 2 Mar 2016 -- 30 Dec 2019 & estimation & 965 & 7\,720 \\
+Validation & 31 Dec 2019 -- 29 Dec 2022 & model selection, calibration & 756 & 6\,048 \\
+Test & 30 Dec 2022 -- 29 Dec 2025 & scored once & 751 & 6\,008 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The training block is a calm period with low but rising policy rates; the validation block contains the COVID-19 crash and the 2022 rate increases; the test block contains the final increases of 2023 and the easing that followed. Any relation that is useful out of sample must therefore survive a change of regime.
+
+\subsection{Cleaning and feature engineering}
+The trading calendar is the set of days on which all ten price series are observed; within the study window there are no missing values and no non-positive prices. Macroeconomic series, which are published on a calendar-day basis, are aligned to the trading calendar by taking the last value available on or before each trading day, so that weekend and holiday changes are carried into the next trading day.
+
+Every feature is observable at the close of day $t$. Own-return features use the stock's returns through $t$; market, VIX and macro features enter with a one-day lag (their value at $t-1$), so that no input depends on data published after the close. Table~\ref{tab:features} lists the fourteen predictors. Level series whose mean moves across regimes (the S\&P~500 level, the federal funds rate and the ten-year yield) are not used as predictors; they enter only as first differences, for the reasons set out in Section~\ref{sec:stationarity}. All predictors are standardised with training-block moments. The GARCH-family conditional standard deviation of Section~\ref{sec:garch} is not a predictor: it enters the model as the observation scale.
+
+\begin{table}[t]
+\centering\small
+\caption{Feature dictionary. All features are observable at the close of day $t$; the target is the log return from $t$ to $t+1$.}
+\label{tab:features}
+\begin{tabular}{lll}
+\toprule
+Feature & Family & Definition \\
+\midrule
+\texttt{ret} & own return & log return on day $t$ \\
+\texttt{ret\_lag1, 2, 3, 5, 10} & own return & log return on days $t-1$, $t-2$, $t-3$, $t-5$, $t-10$ \\
+\texttt{ret\_vol5, 10, 20} & own volatility & trailing 5-, 10- and 20-day SD of own returns through $t$ \\
+\texttt{mkt\_ret\_lag1} & market & SPY log return on day $t-1$ \\
+\texttt{vix\_log\_lag1} & uncertainty & log VIX at the close of $t-1$ \\
+\texttt{vix\_ret\_lag1} & uncertainty & change in log VIX on day $t-1$ \\
+\texttt{DFF\_diff\_lag1} & macro & daily change in the effective federal funds rate, day $t-1$ \\
+\texttt{DGS10\_diff\_lag1} & macro & daily change in the ten-year Treasury yield, day $t-1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Descriptive statistics}
+Table~\ref{tab:desc} summarises daily log returns. Annualised volatility ranges from 27\% (MSFT) to 59\% (TSLA), against 18\% for the market. Every series is strongly leptokurtic: excess kurtosis is between 4 and 31, and the Jarque--Bera test rejects normality for every stock at any conventional level. The largest single-day moves, daily log returns of about $-0.31$ for META and $+0.31$ for ORCL, are more than ten standard deviations from zero. Volatility rises sharply from the training to the validation block for every stock; in the test block it falls back only partly for seven stocks and rises further for ORCL. This is the regime shift that a volatility model with frozen parameters has to survive. Figure~\ref{fig:returns} plots the returns with the conditional standard deviation used by the proposed model.
+
+\begin{table}[t]
+\centering\small
+\caption{Descriptive statistics of daily log returns and annualised volatility by block.}
+\label{tab:desc}
+\wide{\input{tables/tab_descriptives}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_returns_sigma.pdf}
+\caption{Daily log returns (grey) and $\pm 2$ times the one-step-ahead EGARCH(1,1)-$t$ conditional standard deviation, re-estimated monthly from 2020 (orange).}
+\label{fig:returns}
+\end{figure}
+
+\subsection{Unit-root and stationarity tests}\label{sec:stationarity}
+Each candidate series is tested with the augmented Dickey--Fuller test \citep{dickey1979distribution}, with the lag length chosen by AIC, the Phillips--Perron test \citep{phillips1988testing} and the KPSS test of the null of level stationarity \citep{kwiatkowski1992testing}. A series is classed as stationary when ADF and PP both reject a unit root at 5\% and KPSS does not reject stationarity, as having a unit root when the reverse holds, and as mixed otherwise. Table~\ref{tab:unitroot} gives the results. Log prices, the S\&P~500 level, the federal funds rate and the ten-year yield all have unit roots; their first differences and all log returns are stationary. The log VIX is mixed: ADF and PP reject a unit root, but KPSS rejects level stationarity, which is typical of a highly persistent mean-reverting series. We retain it, because its test-block mean lies only 0.76 training standard deviations from its training mean, against 8.7, 4.7 and 3.9 for the three excluded levels (Section~\ref{sec:drift}).
+
+\begin{table}[t]
+\centering\small
+\caption{Unit-root and stationarity tests, 2016--2025. For the eight stocks the range of statistics and the least favourable $p$-value are shown.}
+\label{tab:unitroot}
+\wide{\input{tables/tab_unitroot}}
+\end{table}

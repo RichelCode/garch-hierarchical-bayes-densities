@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Sequential (in this order)} & \multicolumn{2}{c}{Shapley (all 24 orders)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Ingredient & Gain (nats) & DM $p$ & Gain (nats) & Share \\
+\midrule
+Conditional variance (EGARCH-t, re-estimated) & +0.1666 & 0.003 & +0.0845 & 30.5\% \\
+Student-t shape & +0.1130 & $<$0.001 & +0.1633 & 58.9\% \\
+Validation scale calibration & -0.0049 & 0.147 & +0.0259 & 9.4\% \\
+Conditional mean (HB posterior) & +0.0027 & 0.218 & +0.0036 & 1.3\% \\
+\midrule
+Total & +0.2774 & & +0.2774 & 100\% \\
+\bottomrule
+\end{tabular}

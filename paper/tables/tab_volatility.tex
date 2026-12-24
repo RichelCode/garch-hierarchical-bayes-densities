@@ -1,0 +1,17 @@
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Mean QLIKE (lower is better)} & \multicolumn{2}{c}{DM vs selected, test} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Conditional-variance model & Validation & Test & Stat. & $p$ \\
+\midrule
+GARCH(1,1)-N & -6.3008 & -6.4641 & 2.75 & 0.006 \\
+GARCH(1,1)-t & -6.3499 & -6.5367 & 2.43 & 0.015 \\
+GJR-GARCH(1,1)-t & -6.3488 & -6.5038 & 3.94 & $<$0.001 \\
+EGARCH(1,1)-t & -6.3555 & -6.5100 & 2.74 & 0.006 \\
+GARCH(1,1)-t, re-estimated monthly & -6.3664 & -6.5579 & 1.58 & 0.114 \\
+GJR-GARCH(1,1)-t, re-estimated monthly & -6.3646 & -6.5614 & 2.24 & 0.026 \\
+EGARCH(1,1)-t, re-estimated monthly & -6.3856 & -6.5810 & -- & -- \\
+EWMA(0.94) & -6.3292 & -6.5188 & 3.80 & $<$0.001 \\
+Rolling 20-day & -6.2769 & -6.4000 & 5.41 & $<$0.001 \\
+\bottomrule
+\end{tabular}

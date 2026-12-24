@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Predictive density & Log score & CRPS$\times10^2$ & 50\% & 80\% & 90\% & 95\% & PIT KS & KS rej. \\
+\midrule
+Historical, Gaussian & 2.2105 & 1.2208 & 0.504 & 0.774 & 0.861 & 0.908 & 0.023 & 4/8 \\
+GARCH(1,1)-N & 2.3131 & 1.2194 & 0.545 & 0.815 & 0.895 & 0.935 & 0.057 & 7/8 \\
+EWMA, Gaussian & 2.3405 & 1.2249 & 0.577 & 0.841 & 0.913 & 0.943 & 0.070 & 7/8 \\
+GARCH(1,1)-$t$ & 2.4710 & 1.2181 & 0.450 & 0.753 & 0.880 & 0.941 & 0.062 & 8/8 \\
+GARCH(1,1)-$t$, calibrated & 2.4727 & 1.2198 & 0.533 & 0.837 & 0.929 & 0.968 & 0.050 & 7/8 \\
+EGARCH(1,1)-$t$, re-estimated & 2.4858 & 1.2121 & 0.467 & 0.780 & 0.895 & 0.949 & 0.052 & 7/8 \\
+EGARCH(1,1)-$t$, re-estimated, calibrated & 2.4812 & 1.2151 & 0.533 & 0.840 & 0.933 & 0.968 & 0.049 & 7/8 \\
+HB, GARCH(1,1)-$t$ scale, calibrated (first draft) & 2.4769 & 1.2154 & 0.536 & 0.837 & 0.931 & 0.968 & 0.025 & 2/8 \\
+HB, EGARCH-$t$ scale, calibrated & 2.4843 & 1.2113 & 0.534 & 0.840 & 0.932 & 0.969 & 0.028 & 1/8 \\
+\textbf{HB, EGARCH-$t$ scale (proposed)} & 2.4893 & 1.2080 & 0.466 & 0.780 & 0.896 & 0.951 & 0.022 & 1/8 \\
+\midrule
+Nominal & & & 0.500 & 0.800 & 0.900 & 0.950 & & \\
+\bottomrule
+\end{tabular}
